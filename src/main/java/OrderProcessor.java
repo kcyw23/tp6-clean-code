@@ -1,4 +1,18 @@
 public class OrderProcessor {
+    public static final int BRONZE = 1;
+    public static final int SILVER = 2;
+    public static final int GOLD = 3;
+
+    public static final double BRONZE_DISCOUNT = 0.95;
+    public static final double SILVER_DISCOUNT = 0.90;
+    public static final double GOLD_DISCOUNT = 0.85;
+
+    public static final double FREE_SHIPPING_THRESHOLD = 100;
+    public static final double REDUCED_SHIPPING_THRESHOLD = 50;
+    public static final double DEFAULT_SHIPPING_FEE = 10;
+    public static final double REDUCED_SHIPPING_FEE = 5;
+
+    public static final double TAX_RATE = 1.20;
 
     public double processOrder(String[] items, int[] quantities, double[] prices, String customerName, int type, boolean needsShipping) {
         double total = 0;
@@ -11,25 +25,25 @@ public class OrderProcessor {
         }
 
         // Apply discount
-        if (type == 1) {
-            total = total * 0.95;
-        } else if (type == 2) {
-            total = total * 0.90;
-        } else if (type == 3) {
-            total = total * 0.85;
+        if (type == BRONZE) {
+            total = total * BRONZE_DISCOUNT;
+        } else if (type == SILVER) {
+            total = total * SILVER_DISCOUNT;
+        } else if (type == GOLD) {
+            total = total * GOLD_DISCOUNT;
         }
 
         // Shipping
         if (needsShipping) {
-            if (total < 50) {
-                total = total + 10;
-            } else if (total < 100) {
-                total = total + 5;
+            if (total < REDUCED_SHIPPING_THRESHOLD) {
+                total = total + DEFAULT_SHIPPING_FEE;
+            } else if (total < FREE_SHIPPING_THRESHOLD) {
+                total = total + REDUCED_SHIPPING_FEE;
             }
         }
 
         // Tax
-        total = total * 1.20;
+        total = total * TAX_RATE;
 
         // Print receipt
         System.out.println("=== RECEIPT ===");
