@@ -13,7 +13,7 @@ public class OrderProcessorTest {
         double[] prices = {10.0};
 
         // 2 * 10 = 20, then 20% tax = 24
-        double total = processor.proc(items, quantities, prices, "Alice", 0, false);
+        double total = processor.processOrder(items, quantities, prices, "Alice", 0, false);
         assertEquals(24.0, total, 0.01);
     }
 
@@ -24,7 +24,7 @@ public class OrderProcessorTest {
         double[] prices = {10.0};
 
         // 100 * 0.95 * 1.20 = 114
-        double total = processor.proc(items, quantities, prices, "Bob", 1, false);
+        double total = processor.processOrder(items, quantities, prices, "Bob", 1, false);
         assertEquals(114.0, total, 0.01);
     }
 
@@ -35,7 +35,7 @@ public class OrderProcessorTest {
         double[] prices = {10.0};
 
         // 100 * 0.85 * 1.20 = 102
-        double total = processor.proc(items, quantities, prices, "Charlie", 3, false);
+        double total = processor.processOrder(items, quantities, prices, "Charlie", 3, false);
         assertEquals(102.0, total, 0.01);
     }
 
@@ -46,7 +46,7 @@ public class OrderProcessorTest {
         double[] prices = {5.0};
 
         // 15 + 10 (shipping) = 25 * 1.20 = 30
-        double total = processor.proc(items, quantities, prices, "Diana", 0, true);
+        double total = processor.processOrder(items, quantities, prices, "Diana", 0, true);
         assertEquals(30.0, total, 0.01);
     }
 
@@ -57,7 +57,7 @@ public class OrderProcessorTest {
         double[] prices = {10.0};
 
         // 60 + 5 (shipping) = 65 * 1.20 = 78
-        double total = processor.proc(items, quantities, prices, "Eve", 0, true);
+        double total = processor.processOrder(items, quantities, prices, "Eve", 0, true);
         assertEquals(78.0, total, 0.01);
     }
 
@@ -68,7 +68,7 @@ public class OrderProcessorTest {
         double[] prices = {500.0};
 
         // 500 * 1.20 = 600 (free shipping because > 100)
-        double total = processor.proc(items, quantities, prices, "Frank", 0, true);
+        double total = processor.processOrder(items, quantities, prices, "Frank", 0, true);
         assertEquals(600.0, total, 0.01);
     }
 
@@ -79,7 +79,7 @@ public class OrderProcessorTest {
         double[] prices = {10.0, 2.0, 5.0};
 
         // (2*10 + 5*2 + 3*5) = 20 + 10 + 15 = 45 * 1.20 = 54
-        double total = processor.proc(items, quantities, prices, "Grace", 0, false);
+        double total = processor.processOrder(items, quantities, prices, "Grace", 0, false);
         assertEquals(54.0, total, 0.01);
     }
 
@@ -90,7 +90,7 @@ public class OrderProcessorTest {
         double[] prices = {10.0, 5.0};
 
         // 2*10 = 20 * 1.20 = 24 (pen ignored)
-        double total = processor.proc(items, quantities, prices, "Henry", 0, false);
+        double total = processor.processOrder(items, quantities, prices, "Henry", 0, false);
         assertEquals(24.0, total, 0.01);
     }
 }
