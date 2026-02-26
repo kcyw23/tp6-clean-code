@@ -15,37 +15,17 @@ public class OrderProcessor {
     public static final double TAX_RATE = 1.20;
 
     public double processOrder(String[] items, int[] quantities, double[] prices, String customerName, int type, boolean needsShipping) {
-        double total = 0;
-        // Calculate total
-        for (int i = 0; i < items.length; i++) {
-            if (quantities[i] > 0) {
-                double subtotal = quantities[i] * prices[i];
-                total = total + subtotal;
-            }
-        }
+        double subtotal = calculateSubtotal(quantities, prices);
+        double afterDiscount = applyDiscount(type, subtotal);
+        double afterShipping = addShippingFee(needsShipping, afterDiscount);
+        double total = applyTax(afterShipping);
 
-        // Apply discount
-        if (type == BRONZE) {
-            total = total * BRONZE_DISCOUNT;
-        } else if (type == SILVER) {
-            total = total * SILVER_DISCOUNT;
-        } else if (type == GOLD) {
-            total = total * GOLD_DISCOUNT;
-        }
+        printReceipt(items, quantities, prices, customerName, total);
 
-        // Shipping
-        if (needsShipping) {
-            if (total < REDUCED_SHIPPING_THRESHOLD) {
-                total = total + DEFAULT_SHIPPING_FEE;
-            } else if (total < FREE_SHIPPING_THRESHOLD) {
-                total = total + REDUCED_SHIPPING_FEE;
-            }
-        }
+        return total;
+    }
 
-        // Tax
-        total = total * TAX_RATE;
-
-        // Print receipt
+    private static void printReceipt(String[] items, int[] quantities, double[] prices, String customerName, double total) {
         System.out.println("=== RECEIPT ===");
         System.out.println("Customer: " + customerName);
         for (int i = 0; i < items.length; i++) {
@@ -55,7 +35,40 @@ public class OrderProcessor {
         }
         System.out.println("TOTAL: " + total);
         System.out.println("===============");
+    }
 
-        return total;
+    private static double applyTax(double amount) {
+        return amount * TAX_RATE;
+    }
+
+    private static double addShippingFee(boolean needsShipping, double amount) {
+        if (!needsShipping || amount >= FREE_SHIPPING_THRESHOLD) {
+            return amount;
+        }
+        if (amount >= REDUCED_SHIPPING_THRESHOLD) {
+            return amount + REDUCED_SHIPPING_FEE;
+        }
+        return amount + DEFAULT_SHIPPING_FEE;
+    }
+
+    private static double applyDiscount(int type, double amount) {
+        if (type == BRONZE) {
+            return amount * BRONZE_DISCOUNT;
+        } else if (type == SILVER) {
+            return amount * SILVER_DISCOUNT;
+        } else if (type == GOLD) {
+            return amount * GOLD_DISCOUNT;
+        }
+        return amount;
+    }
+
+    private static double calculateSubtotal(int[] quantities, double[] prices) {
+        double subtotal = 0;
+        for (int i = 0; i < quantities.length; i++) {
+            if (quantities[i] > 0) {
+                subtotal = subtotal + quantities[i] * prices[i];
+            }
+        }
+        return subtotal;
     }
 }
