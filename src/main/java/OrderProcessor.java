@@ -1,3 +1,5 @@
+import java.util.List;
+
 public class OrderProcessor {
     public static final int BRONZE = 1;
     public static final int SILVER = 2;
@@ -14,25 +16,23 @@ public class OrderProcessor {
 
     public static final double TAX_RATE = 1.20;
 
-    public double processOrder(String[] items, int[] quantities, double[] prices, String customerName, int type, boolean needsShipping) {
-        double subtotal = calculateSubtotal(quantities, prices);
+    public double processOrder(List<Item> items, String customerName, int type, boolean needsShipping) {
+        double subtotal = calculateSubtotal(items);
         double afterDiscount = applyDiscount(type, subtotal);
         double afterShipping = addShippingFee(needsShipping, afterDiscount);
         double total = applyTax(afterShipping);
 
-        printReceipt(items, quantities, prices, customerName, total);
+        printReceipt(items, customerName, total);
 
         return total;
     }
 
-    private static void printReceipt(String[] items, int[] quantities, double[] prices, String customerName, double total) {
+    private static void printReceipt(List<Item> items, String customerName, double total) {
         System.out.println("=== RECEIPT ===");
         System.out.println("Customer: " + customerName);
-        for (int i = 0; i < items.length; i++) {
-            if (quantities[i] > 0) {
-                System.out.println(items[i] + " x" + quantities[i] + " = " + (quantities[i] * prices[i]));
-            }
-        }
+        items.stream()
+                .filter(Item::hasQuantity)
+                .forEach(line -> System.out.println(line.getLabel() + " x" + line.getQuantity() + " = " + line.getSubtotal()));
         System.out.println("TOTAL: " + total);
         System.out.println("===============");
     }
@@ -62,13 +62,9 @@ public class OrderProcessor {
         return amount;
     }
 
-    private static double calculateSubtotal(int[] quantities, double[] prices) {
-        double subtotal = 0;
-        for (int i = 0; i < quantities.length; i++) {
-            if (quantities[i] > 0) {
-                subtotal = subtotal + quantities[i] * prices[i];
-            }
-        }
-        return subtotal;
+    private static double calculateSubtotal(List<Item> items) {
+        return items.stream()
+                .mapToDouble(Item::getSubtotal)
+                .sum();
     }
 }
