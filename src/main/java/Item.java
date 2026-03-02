@@ -15,4 +15,8 @@ public class Item {
     public boolean hasQuantity() {
         return quantity > 0;
     }
+
+    public String getReceiptLine() {
+        return label + " x" + quantity + " = " + getSubtotal();
+    }
 }
